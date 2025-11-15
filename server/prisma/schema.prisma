@@ -1,0 +1,28 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL") // required for some Prisma builds (esp. Azure)
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Session {
+  id              String     @id @default(uuid())
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  patientName     String?
+  patientEmail    String?
+  clinicalSummary Json?      // structured JSON summary for EHR
+  messages        Message[]
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  sessionId  String
+  role       String
+  content    String
+  createdAt  DateTime @default(now())
+  session    Session  @relation(fields: [sessionId], references: [id])
+}
